@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ff93cfc] - 2026-12-28 22:51:14 IST
+
+- **Progression**: `050b375` --> `ff93cfc`
+- **Old Commit Hash**: `050b375`
+- **New Commit Hash**: `ff93cfc`
+- **Timestamp (IST)**: `2026-12-28 22:51:14 IST`
+- **Commit Message**: `feat(notifyloop): add app and downloadable APK`
+
+### Progression Summary
+Added Notifyloop's Flutter Android app for offline booking and payment management.
+Included calendar, reminders, JSON backup/restore, CSV export, and a clean first-launch state.
+Added the v1.0.0 APK and public download instructions to the README.
+Migrated the existing commit skill while preserving its changelog helper.
+
+### Keylogger Report
+The keylogger executable and captured log files were excluded from this release.
+No captured keylogger contents were read, disclosed, or added to the commit.
+No comparison between captured input and this Notifyloop release is claimed.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
