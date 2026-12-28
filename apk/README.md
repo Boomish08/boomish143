@@ -11,5 +11,7 @@ Copy-Item ..\Source-Code\build\app\outputs\flutter-apk\app-release.apk .\<app_na
 Install on a connected phone with `adb install -r <file>.apk`, or with
 `flutter install` from `Source-Code/`.
 
-Release builds currently use the Flutter debug signing config. Configure a production
-keystore before publishing to a store.
+`Source-Code/android/app/build.gradle.kts` uses the release keystore configured by
+`Source-Code/android/key.properties` when that local file is present; otherwise it falls back
+to debug signing for local builds. Keep `key.properties` and keystore files out of version
+control. A debug-signed APK is not suitable for Play Store publishing.

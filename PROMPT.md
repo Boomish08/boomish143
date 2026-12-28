@@ -15,14 +15,13 @@ Template: <TEMPLATE REPO URL, or the folder path on this machine>
 Working folder: Source-Code (the Flutter project lives and runs from here)
 
 STANDING RULES - apply to every step below:
-- COMMIT CHECKPOINT: after finishing a step, or after any change at all, list the changed files
-  and propose a message:
-      Commit these files?  Suggested: feat(ui): add dashboard screen
-  Then wait for my reply. "yes" accepts the suggestion; any other text replaces it; "no" skips
+- COMMIT CHECKPOINT: after finishing a step, or after any change at all, summarize the changed
+  files and invoke `/commit` for its read-only audit. It will ask "Commit these files?".
+  Wait for my explicit yes before asking for the commit message or committing. A "no" skips
   this checkpoint. Never stage, commit or push without my reply.
-- Every commit goes through the commit agent (skill commit-progression-changelog-builder):
-  primary commit with my message, then a separate docs(changelog): record progression for <hash>
-  commit, then push to origin. That is 2 commits per checkpoint; do not skip the changelog commit.
+- Every commit goes through the `/commit` skill:
+  read-only audit first, ask "Commit these files?", then wait for explicit confirmation before
+  asking for a message and using the separate progression changelog commit + push workflow.
 - SCREENSHOT (Chrome): the app runs as `flutter run -d chrome --web-port=8080`. Keep Chrome
   focused and maximized, then capture and save to assets/screenshots/NN-short-name.png
   (01, 02, 03 ... in order):
@@ -44,15 +43,16 @@ STANDING RULES - apply to every step below:
 STEP 1 - Audit the template and take a baseline commit
   1. Print the repo tree for Source-Code/, apk/, assets/ and setup/ (files only, no build junk:
      .dart_tool/, build/, .idea/, *.iml, android/local.properties).
-  2. Check tools: flutter --version, git --version, python --version, adb devices,
-     and whether OpenCode is configured. Report a PASS / MISSING table.
-  3. Check the agent wiring exists:
-       setup/.agents/skills/commit-progression-changelog-builder/SKILL.md
+  2. Check Flutter, Git, Python, ADB, and OpenCode installation/configuration using version
+     commands only (use `adb version`, not `adb devices`). Report PASS / MISSING.
+  3. Check the commit workflow wiring exists:
+       .github/skills/commit/SKILL.md
+       .github/skills/commit/scripts/update_changelog.py
        setup/AGENTS.md   setup/COMMIT_COMMAND.md   opencode.json
        setup/keylogger/Windows/logs/.gitkeep
-  4. Check git: branch, remote origin, staged files, uncommitted changes.
-  5. If anything is missing or uncommitted, report it. Then ask: "Commit these files?"
-  Do not change any file in this step. Audit and report only.
+  4. Check git: branch, whether `origin` is configured, staged, unstaged, and untracked files.
+  5. Print the complete audit report, then ask exactly: "Commit these files?"
+  Do not change any file in this step. Audit and report only; wait for explicit confirmation.
 
 STEP 2 - Implementation plan (show it before writing any code)
   1. Write IMPLEMENTATION_PLAN.md at the repo root containing:
@@ -131,8 +131,9 @@ flutter run                                # on a connected Android device
 ```
 
 The keylogger: `cd setup\keylogger\Windows` → `.\build.ps1` → `.\run.ps1` → `.\check.ps1`.
-It writes `logs\YYYY-MM-DD__HH-MM-SS.log`, which the commit agent reads into the
-**Keylogger Report** section of `CHANGELOG.md`.
+It writes `logs\YYYY-MM-DD__HH-MM-SS.log`. The commit skill never reads or exposes captured
+input; its **Keylogger Report** contains only non-sensitive file metadata or notes that no
+log was present.
 
 ## Where the 20+ commits come from
 

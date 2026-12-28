@@ -1,61 +1,69 @@
 # Project Template
 
-Reusable Flutter project template with four top-level folders, an agent commit-progression
-skill, a Windows keylogger, a changelog, and a ready-to-paste build prompt.
+Reusable Flutter project template with four top-level folders, a Copilot `/commit` skill, a
+Windows keylogger, a changelog, and a ready-to-paste build prompt.
 
 ## Folder contract
 
 | Folder | Purpose |
 |---|---|
 | `assets/` | Screenshots in `assets/screenshots/` for README, changelog and store listings. |
-| `setup/` | Template scaffolding: `.agents/` (commit agent), `keylogger/`, `AGENTS.md`, `COMMIT_COMMAND.md`, this README. |
+| `setup/` | Template scaffolding: `keylogger/`, `AGENTS.md`, `COMMIT_COMMAND.md`, this README. |
 | `apk/` | Release APKs copied here after `flutter build apk --release`. Generated, never hand-edited. |
 | `Source-Code/` | The Flutter application. All `flutter` commands run from inside this folder. |
 
 ## Quick start (for a new project)
 
-1. Copy the four folders into the new repository.
+1. Copy the four folders into the new repository, along with `.github/skills/commit/` and
+   the root `opencode.json`.
 2. Open your AI chat, add/select an agent or model, then paste the block in `PROMPT.md`,
    filling in **app name**, **statement** and **outcome**.
 3. The agent scaffolds the Flutter app in `Source-Code/`, verifies analyze/test/build, copies the APK
-   into `apk/`, activates the commit agent, and reports the keylogger status.
+   into `apk/`, uses `/commit` when requested, and reports the keylogger status.
 
-## The commit agent
+## The `/commit` skill
 
-`setup/.agents/skills/commit-progression-changelog-builder/` contains `SKILL.md` and
-`scripts/update_changelog.py`. Workflow per commit:
+The single active Agent Skill is `.github/skills/commit/`, in GitHub Copilot's supported
+project skill location. It is configured for `/commit` discovery in Copilot Chat and includes
+`scripts/update_changelog.py`. Its workflow:
 
-1. You stage files and the agent asks for a commit message.
-2. Primary commit with your message.
-3. A progression entry (2-3 line Progression Summary + 2-3 line Keylogger Report) is prepended
-   to `CHANGELOG.md` and committed separately as `docs(changelog): record progression for <hash>`.
-4. Both commits are pushed to `origin`.
+1. Print the file inventory for `Source-Code/`, `apk/`, `assets/`, and `setup/`, applying the
+   requested exclusions.
+2. Report Flutter, Git, Python, ADB, and OpenCode installation/configuration status.
+3. Verify the repository root and report branch, `origin`, staged, unstaged, and untracked
+   paths without printing file contents or secrets.
+4. Ask **"Commit these files?"** and wait for explicit confirmation.
+5. Only after confirmation, commit already-staged files, prepend and separately commit the
+   progression changelog entry, then push both commits to `origin`.
 
-There is exactly **one** copy of the agent and keylogger, both inside `setup/`. Do not copy
-them to the repository root. OpenCode only auto-discovers `.agents/` at the root, so wire the
-nested skill up with a single `opencode.json` at the project root:
+The audit is read-only; it never stages files automatically and never exposes keylogger
+contents. The existing `opencode.json` keeps the OpenCode `/commit` command and points it at
+the same skill without maintaining another skill copy:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "skills": ["./setup/.agents/skills"],
+  "skills": ["./.github/skills"],
   "instructions": ["setup/AGENTS.md"],
   "commands": {
     "commit": {
-      "description": "Commit staged files with the progression CHANGELOG workflow and push to origin",
+      "description": "Run a read-only audit, then commit only after explicit approval with the progression CHANGELOG workflow",
       "template": "{file:setup/COMMIT_COMMAND.md}"
     }
   }
 }
 ```
 
-`/commit` is defined by that config and reads its prompt text from `setup/COMMIT_COMMAND.md`
-(skills alone never appear in the `/` menu).
+To invoke it, start a fresh Copilot Chat session, type `/`, and select `/commit` if it appears.
+If it does not, reload the workspace and inspect **Chat: Open Customizations > Skills**.
+OpenCode's `/commit` command is defined by the config and reads its prompt text from
+`setup/COMMIT_COMMAND.md`.
 
-Helper script (run from the repository root):
+Helper script (run from the repository root only after explicit user confirmation; it can
+commit and push when the flags below are used):
 
 ```powershell
-python setup/.agents/skills/commit-progression-changelog-builder/scripts/update_changelog.py `
+python .github/skills/commit/scripts/update_changelog.py `
   --changelog CHANGELOG.md --from-git `
   --keylog-dir setup/keylogger/Windows/logs `
   --summary "<3-4 line summary>" `
@@ -75,9 +83,9 @@ cd setup\keylogger\Windows
 .\check.ps1     # reports BUILT / RUNNING / LOGGING
 ```
 
-It writes `logs\YYYY-MM-DD__HH-MM-SS.log`, which the commit agent reads for the Keylogger
-Report. If `cl.exe` is unavailable the build script says so plainly; the commit agent then
-records "No keylogger log recorded for this session" instead of inventing content.
+It writes `logs\YYYY-MM-DD__HH-MM-SS.log`. The commit skill never reads or exposes captured
+input; its Keylogger Report contains only non-sensitive file metadata or notes that no log
+was present.
 
 ## Root `.gitignore`
 

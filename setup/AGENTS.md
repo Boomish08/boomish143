@@ -1,30 +1,20 @@
 # AGENTS.md
 
-## Commit workflow — required for every commit
+## Commit workflow
 
-Every commit in this repository **must** use the
-[`commit-progression-changelog-builder`](setup/.agents/skills/commit-progression-changelog-builder/SKILL.md)
-skill:
+Use the single `commit` skill at
+[`.github/skills/commit/SKILL.md`](../.github/skills/commit/SKILL.md) for `/commit`.
+It first performs a read-only audit of the requested folders, tool availability, and Git
+state, then asks **"Commit these files?"**. Never modify, stage, commit, or push before the
+user explicitly confirms. Never stage files automatically, expose credentials or secrets,
+or force-push.
 
-> `setup/.agents/skills/commit-progression-changelog-builder/SKILL.md`
+After confirmation, preserve the established workflow: ask for a commit message, commit only
+already-staged files, prepend the progression entry to `CHANGELOG.md`, commit the changelog
+separately as `docs(changelog): record progression for <hash>`, then push both commits to
+`origin`. Never expose keylogger log contents; use only a non-sensitive report.
 
-For each commit:
-
-1. **Ask me for the commit message** before committing anything.
-2. Commit the files already staged (do not stage files on your own).
-3. **Prepend the progression entry to `CHANGELOG.md`** (3–4 line Progression Summary plus
-   3–4 line Keylogger Report).
-4. Commit `CHANGELOG.md` **separately** as `docs(changelog): record progression for <hash>`.
-5. **Push both commits to `origin`.**
-
-The agent lives only in `setup/` — there is no root `.agents/` or `keylogger/` copy. The single
-root `opencode.json` wires it up: `skills` points at `./setup/.agents/skills`, `instructions`
-loads this file, and `commands.commit` defines `/commit` from `setup/COMMIT_COMMAND.md`.
-
-Keylogger sessions live in `setup/keylogger/Windows/logs/`; the newest `.log` supplies the
-Keylogger Report. The bundled helper is
-`setup/.agents/skills/commit-progression-changelog-builder/scripts/update_changelog.py`
-(`--from-git --summary "..." --keylog-comparison "..." --auto-commit --auto-push`, with
-`--keylog-dir setup/keylogger/Windows/logs` if needed).
-
-Never force-push. Never commit secrets or `android/local.properties`.
+The helper is
+[`.github/skills/commit/scripts/update_changelog.py`](../.github/skills/commit/scripts/update_changelog.py).
+The root `opencode.json` points OpenCode at `.github/skills` and keeps its `/commit` command
+entry. The skill is configured in GitHub Copilot's supported `.github/skills/` location.

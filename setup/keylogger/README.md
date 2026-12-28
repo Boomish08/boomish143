@@ -2,8 +2,8 @@
 
 Store session `.log` files inside `setup/keylogger/Windows/logs/` (for example, `2026-12-10__14-05-33.log`).
 
-The commit agent (`setup/.agents/skills/commit-progression-changelog-builder/`) scans this folder for
-the most recently modified `.log` file and writes a 3–4 line comparison into `CHANGELOG.md`.
+The `/commit` skill (`.github/skills/commit/`) can note the newest `.log` file in the
+changelog report, but must never read, quote, or expose captured input.
 
 ## Scripts (in `Windows/`)
 
@@ -14,4 +14,5 @@ the most recently modified `.log` file and writes a 3–4 line comparison into `
 | `check.ps1` | Read-only status report: `BUILT`, `RUNNING`, `LOGGING`, plus the newest log file. `-Start` launches it if stopped. |
 
 `klog_main.cpp` is source only. Without Visual Studio Build Tools ("Desktop development with
-C++" workload) there is no `klog.exe`, so the Keylogger Report will say no log was recorded.
+C++" workload) there is no `klog.exe`. The Keylogger Report must not claim a log exists unless
+one is present.
