@@ -433,6 +433,7 @@ class AppController extends ChangeNotifier {
     if (!_notificationsReady) return;
     try {
       await _notifications.openSystemSettings();
+      await refreshNotificationState();
     } catch (_) {
       _notificationError =
           'Could not open notification settings on this device.';

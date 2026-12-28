@@ -74,6 +74,17 @@ class LocalNotificationService implements NotificationGateway {
       android: AndroidInitializationSettings('ic_notification'),
     );
     await _plugin.initialize(settings: settings);
+
+    await _android?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        channelId,
+        channelName,
+        description: channelDescription,
+        importance: Importance.high,
+        playSound: true,
+        enableVibration: true,
+      ),
+    );
     _initialized = true;
   }
 
